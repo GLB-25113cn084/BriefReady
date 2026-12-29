@@ -18,6 +18,7 @@ const SAMPLES=[
   "We are an NGO and need a website to collect donations and show our past events. Donors should get a receipt. We will send photos later. Budget is very limited.",
   "Need an online store for my handmade candles. Around 20 products. Cash on delivery only. Actually, also add UPI. Launch next week if possible."
 ];
+let next=0;
 function List({title,color,items}){return <section style={{borderColor:color}}><h3>{title} ({items.length})</h3><ul>{items}</ul></section>}
 function App(){
   const [text,setText]=useState(""),[type,setType]=useState("Website"),[r,setR]=useState(null),[busy,setBusy]=useState(false),[msg,setMsg]=useState("");
