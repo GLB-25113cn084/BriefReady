@@ -11,7 +11,13 @@ section{background:#fff;border-top:5px solid;border-radius:8px;padding:4px 16px;
 <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
 <script type="text/babel">
 const {useState}=React;
-const SAMPLE="Need a website for my bakery. Should look nice and take orders. Urgent.";
+const SAMPLES=[
+  "Hello, I own a small café and want a website. Show our menu and location. People should be able to reserve a table. Make it look cosy. Need it before Diwali.",
+  "Our housing society needs a web app for maintenance payments and complaints. Residents should see their dues. The secretary should get a report every month. Start small, we can add more later.",
+  "Mujhe apne salon ke liye app chahiye. Customers appointment book kar sakein aur offers dekh sakein. Payment shayad baad mein. Jaldi chahiye.",
+  "We are an NGO and need a website to collect donations and show our past events. Donors should get a receipt. We will send photos later. Budget is very limited.",
+  "Need an online store for my handmade candles. Around 20 products. Cash on delivery only. Actually, also add UPI. Launch next week if possible."
+];
 function List({title,color,items}){return <section style={{borderColor:color}}><h3>{title} ({items.length})</h3><ul>{items}</ul></section>}
 function App(){
   const [text,setText]=useState(""),[type,setType]=useState("Website"),[r,setR]=useState(null),[busy,setBusy]=useState(false),[msg,setMsg]=useState("");
@@ -30,7 +36,7 @@ function App(){
   return <div><h1>BriefReady</h1><p>Paste a client request to see what is confirmed, unclear and missing.</p>
     <select value={type} onChange={e=>setType(e.target.value)}><option>Website</option><option>Web app</option><option>Mobile app</option></select>
     <textarea rows="6" maxLength="4000" value={text} onChange={e=>setText(e.target.value)} placeholder="Paste the chat or email here"/>
-    <button onClick={run} disabled={busy}>{busy?"Analysing…":"Analyse"}</button><button onClick={()=>setText(SAMPLE)}>Try a sample</button>
+    <button onClick={run} disabled={busy}>{busy?"Analysing…":"Analyse"}</button><button onClick={()=>{setText(SAMPLES[next]);next=(next+1)%SAMPLES.length;setR(null)}}>Try a sample</button>
     <p role="status">{msg}</p>
     {r&&<div>
       <List title="Confirmed" color="#2f855a" items={r.confirmed.map(row)}/>
