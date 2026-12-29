@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BriefReady</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:auto;padding:16px;background:#f8f6f1;color:#1f2933}
+h1{color:#1e1b4b}textarea,select{width:100%;box-sizing:border-box;padding:10px;font-size:16px;margin-bottom:8px}
+button{background:#1e1b4b;color:#fff;border:0;border-radius:6px;padding:10px 16px;margin-right:8px;cursor:pointer}
+section{background:#fff;border-top:5px solid;border-radius:8px;padding:4px 16px;margin-top:14px}small{color:#666}
+</style></head><body><div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+<script type="text/babel">
+const {useState}=React;
+const SAMPLE="Need a website for my bakery. Should look nice and take orders. Urgent.";
+function List({title,color,items}){return <section style={{borderColor:color}}><h3>{title} ({items.length})</h3><ul>{items}</ul></section>}
+function App(){
+  const [text,setText]=useState(""),[type,setType]=useState("Website"),[r,setR]=useState(null),[busy,setBusy]=useState(false),[msg,setMsg]=useState("");
+  async function run(){
+    if(text.trim().length<10) return setMsg("Please paste a longer request.");
+    setBusy(true);setMsg("");setR(null);
+    try{
+      const res=await fetch("/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,project_type:type})});
+      if(!res.ok) throw 0;
+      setR(await res.json());
+    }catch{setMsg("Could not analyse the request. Please try again.")}
+    setBusy(false);
+  }
+  const row=(i,n)=><li key={n}><b>{i.category}:</b> {i.item}<br/>{i.quote&&<small>Client said: “{i.quote}”</small>}</li>;
+  const copy=()=>navigator.clipboard.writeText(r.questions.map((q,n)=>`${n+1}. ${q}`).join("\n")).then(()=>setMsg("Questions copied."),()=>setMsg("Copy failed. Select the text instead."));
+  return <div><h1>BriefReady</h1><p>Paste a client request to see what is confirmed, unclear and missing.</p>
+    <select value={type} onChange={e=>setType(e.target.value)}><option>Website</option><option>Web app</option><option>Mobile app</option></select>
+    <textarea rows="6" maxLength="4000" value={text} onChange={e=>setText(e.target.value)} placeholder="Paste the chat or email here"/>
+    <button onClick={run} disabled={busy}>{busy?"Analysing…":"Analyse"}</button><button onClick={()=>setText(SAMPLE)}>Try a sample</button>
+    <p role="status">{msg}</p>
+    {r&&<div>
+      <List title="Confirmed" color="#2f855a" items={r.confirmed.map(row)}/>
+      <List title="Unclear" color="#d97706" items={r.unclear.map(row)}/>
+      <List title="Missing" color="#c53030" items={r.missing.map(m=><li key={m}>{m==="done"?"definition of done":m}</li>)}/>
+      <List title="Questions for the client" color="#4f46a5" items={r.questions.map((q,n)=><li key={n}>{q}</li>)}/>
+      <p><button onClick={copy}>Copy questions</button></p></div>}
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script></body></html>
